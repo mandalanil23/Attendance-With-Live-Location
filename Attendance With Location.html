@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Attendance System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .location-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .location-status .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .location-status .dot.active {
+            background: #10b981;
+        }
+
+        .location-status .dot.inactive {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #334155;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+            color: #1e293b;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .time-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .time-box {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .time-box h3 {
+            color: #64748b;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .time-box .time {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .camera-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 15px;
+            border: 2px dashed #f59e0b;
+        }
+
+        .camera-section h3 {
+            margin-bottom: 20px;
+            color: #92400e;
+        }
+
+        .camera-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        #video, #capturedImage {
+            width: 100%;
+            height: 300px;
+            border: 3px solid #f59e0b;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        #capturedImage {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .gps-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-radius: 15px;
+            border: 2px dashed #3b82f6;
+        }
+
+        .gps-section h3 {
+            margin-bottom: 20px;
+            color: #1e40af;
+        }
+
+        .gps-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px solid #3b82f6;
+        }
+
+        .gps-info p {
+            margin: 10px 0;
+            font-size: 0.95em;
+            color: #334155;
+        }
+
+        .gps-info strong {
+            color: #1e40af;
+        }
+
+        .gps-info .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+
+        .gps-info .status.active {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .gps-info .status.inactive {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #7f1d1d;
+            border: 2px solid #ef4444;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: scaleIn 0.3s ease;
+            max-width: 500px;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 2.5em;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+
+        .modal-content .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .modal-content p {
+            font-size: 1.1em;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
+        .modal-content .details {
+            background: #f0fdf4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            border: 2px solid #10b981;
+        }
+
+        .modal-content .details p {
+            margin: 8px 0;
+            color: #334155;
+            font-size: 0.9em;
+        }
+
+        .error-modal {
+            background: white;
+            border-top: 5px solid #ef4444;
+        }
+
+        .error-modal h2 {
+            color: #ef4444;
+        }
+
+        .submit-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .submit-section button {
+            padding: 15px;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid, .time-display, .camera-container {
+                grid-template-columns: 1fr;
+            }
+            .submit-section {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📍 Attendance System</h1>
+            <p>Real-time GPS Tracking & Photo Verification</p>
+            <div class="location-status">
+                <div class="dot inactive" id="locationDot"></div>
+                <span id="locationText">GPS Loading...</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Info Box -->
+            <div class="info-box">
+                <strong>⚠️ Important:</strong> GPS Location is required to mark attendance. Please enable location on your device.
+            </div>
+
+            <!-- GPS Section -->
+            <div class="gps-section">
+                <h3>🛰️ GPS Location Status</h3>
+                <div class="gps-info">
+                    <p><strong>Latitude:</strong> <span id="latitude">-</span></p>
+                    <p><strong>Longitude:</strong> <span id="longitude">-</span></p>
+                    <p><strong>Accuracy:</strong> <span id="accuracy">-</span> meters</p>
+                    <p><strong>Timestamp:</strong> <span id="gpsTimestamp">-</span></p>
+                    <div class="status inactive" id="gpsStatus">
+                        ⛔ GPS Location Not Available
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employee Form -->
+            <form id="attendanceForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>👤 Employee Name</label>
+                        <select id="employeeName" required>
+                            <option value="">-- Select Employee --</option>
+                            <option value="Rajesh Kumar">Rajesh Kumar</option>
+                            <option value="Priya Singh">Priya Singh</option>
+                            <option value="Amit Patel">Amit Patel</option>
+                            <option value="Neha Gupta">Neha Gupta</option>
+                            <option value="Rohan Verma">Rohan Verma</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏢 Employee ID</label>
+                        <select id="employeeId" required>
+                            <option value="">-- Select ID --</option>
+                            <option value="EMP001">EMP001</option>
+                            <option value="EMP002">EMP002</option>
+                            <option value="EMP003">EMP003</option>
+                            <option value="EMP004">EMP004</option>
+                            <option value="EMP005">EMP005</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📍 Location</label>
+                        <select id="location" required>
+                            <option value="">-- Select Location --</option>
+                            <option value="Mumbai Office">Mumbai Office</option>
+                            <option value="Delhi Office">Delhi Office</option>
+                            <option value="Bangalore Office">Bangalore Office</option>
+                            <option value="Pune Office">Pune Office</option>
+                            <option value="Remote">Remote</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>📅 Date</label>
+                        <input type="date" id="attendanceDate" required>
+                    </div>
+                </div>
+
+                <!-- Time Display -->
+                <div class="time-display">
+                    <div class="time-box">
+                        <h3>📥 In Time</h3>
+                        <div class="time" id="inTimeDisplay">--:--:--</div>
+                        <div style="font-size: 0.8em; color: #94a3b8; margin-top: 8px;" id="inTimeStatus">Not Marked</div>
+                    </div>
+                    <div class="time-box">
+                        <h3>📤 Out Time</h3>
+                        <div class="time" id="outTimeDisplay">--:--:--</div>
+                        <div style="font-size: 0.8em; color: #94a3b8; margin-top: 8px;" id="outTimeStatus">Not Marked</div>
+                    </div>
+                </div>
+
+                <!-- Camera Section -->
+                <div class="camera-section">
+                    <h3>📸 Camera & Photo Capture</h3>
+                    <div class="camera-container">
+                        <div>
+                            <video id="video" autoplay playsinline style="display:none;"></video>
+                            <img id="capturedImage" style="display:none;" alt="Captured">
+                        </div>
+                        <div id="cameraControls">
+                            <button type="button" class="btn btn-camera" onclick="startCamera()" style="width:100%; margin-bottom:10px;">🎥 Start Camera</button>
+                            <button type="button" class="btn btn-camera" id="captureBtn" onclick="capturePhoto()" style="width:100%; margin-bottom:10px; display:none;">📷 Capture Photo</button>
+                            <button type="button" class="btn btn-danger" id="retakeBtn" onclick="retakePhoto()" style="width:100%; display:none;">🔄 Retake Photo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-success" onclick="markInTime()">✅ Mark In</button>
+                    <button type="button" class="btn btn-warning" onclick="markOutTime()">⏹️ Mark Out</button>
+                    <button type="button" class="btn btn-danger" onclick="clearForm()">🗑️ Clear</button>
+                </div>
+
+                <!-- Submit Section -->
+                <div class="submit-section">
+                    <button type="submit" class="btn btn-primary" onclick="return submitAttendance(event)">📤 Submit</button>
+                    <button type="button" class="btn btn-info" onclick="showStatus()">📊 Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="emoji">🎉</div>
+            <h2>Thank You!</h2>
+            <p>Attendance Marked Successfully</p>
+            <div class="details" id="submittedDetails"></div>
+            <button type="button" class="btn btn-success" onclick="closeModal('successModal')" style="width:100%; margin-top:20px;">OK</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content error-modal">
+            <div class="emoji">⚠️</div>
+            <h2>Error!</h2>
+            <p id="errorMessage"></p>
+            <button type="button" class="btn btn-danger" onclick="closeModal('errorModal')" style="width:100%; margin-top:20px;">OK</button>
+        </div>
+    </div>
+
+    <!-- Status Modal -->
+    <div class="modal" id="statusModal">
+        <div class="modal-content">
+            <div class="emoji">📊</div>
+            <h2>Current Status</h2>
+            <div class="details" id="statusDetails"></div>
+            <button type="button" class="btn btn-primary" onclick="closeModal('statusModal')" style="width:100%; margin-top:20px;">Close</button>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        let gpsLocation = null;
+        let inTime = null;
+        let outTime = null;
+        let capturedPhotoData = null;
+        let stream = null;
+        let gpsWatchId = null;
+
+        // Initialize Date
+        document.getElementById('attendanceDate').valueAsDate = new Date();
+
+        // GPS Initialization
+        function initializeGPS() {
+            if (!navigator.geolocation) {
+                showError('Geolocation is not supported by your browser');
+                return;
+            }
+
+            gpsWatchId = navigator.geolocation.watchPosition(
+                function(position) {
+                    gpsLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy.toFixed(2),
+                        timestamp: new Date().toLocaleTimeString()
+                    };
+                    updateGPSDisplay();
+                    updateLocationStatus(true);
+                },
+                function(error) {
+                    updateLocationStatus(false);
+                    let message = 'GPS Error: ';
+                    if (error.code === error.PERMISSION_DENIED) {
+                        message = 'GPS Permission Denied! Please enable location access.';
+                    } else if (error.code === error.POSITION_UNAVAILABLE) {
+                        message = 'GPS Position Unavailable! Please check your settings.';
+                    } else if (error.code === error.TIMEOUT) {
+                        message = 'GPS Request Timeout! Try again.';
+                    }
+                    console.warn(message);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        function updateGPSDisplay() {
+            if (gpsLocation) {
+                document.getElementById('latitude').textContent = gpsLocation.latitude.toFixed(6);
+                document.getElementById('longitude').textContent = gpsLocation.longitude.toFixed(6);
+                document.getElementById('accuracy').textContent = gpsLocation.accuracy;
+                document.getElementById('gpsTimestamp').textContent = gpsLocation.timestamp;
+            }
+        }
+
+        function updateLocationStatus(isActive) {
+            const statusEl = document.getElementById('gpsStatus');
+            const dotEl = document.getElementById('locationDot');
+            const textEl = document.getElementById('locationText');
+
+            if (isActive) {
+                statusEl.classList.remove('inactive');
+                statusEl.classList.add('active');
+                statusEl.textContent = '✅ GPS Active - Accuracy: ' + (gpsLocation?.accuracy || 'N/A') + 'm';
+                dotEl.classList.remove('inactive');
+                dotEl.classList.add('active');
+                textEl.textContent = 'GPS Active ✅';
+                document.getElementById('attendanceForm').style.opacity = '1';
+                document.getElementById('attendanceForm').style.pointerEvents = 'auto';
+            } else {
+                statusEl.classList.remove('active');
+                statusEl.classList.add('inactive');
+                statusEl.textContent = '⛔ GPS Location Not Available';
+                dotEl.classList.remove('active');
+                dotEl.classList.add('inactive');
+                textEl.textContent = 'GPS Inactive';
+                document.getElementById('attendanceForm').style.opacity = '0.6';
+                document.getElementById('attendanceForm').style.pointerEvents = 'none';
+            }
+        }
+
+        // Camera Functions
+        async function startCamera() {
+            try {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                const videoElement = document.getElementById('video');
+                videoElement.srcObject = stream;
+                videoElement.style.display = 'block';
+                document.getElementById('captureBtn').style.display = 'block';
+            } catch (error) {
+                showError('Camera Error: ' + error.message);
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+
+            if (!video.srcObject) {
+                showError('Please start camera first');
+                return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0);
+
+            capturedPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+
+            const imgElement = document.getElementById('capturedImage');
+            imgElement.src = capturedPhotoData;
+            imgElement.style.display = 'block';
+            document.getElementById('video').style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'none';
+            document.getElementById('retakeBtn').style.display = 'block';
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+
+            showNotification('✅ Photo captured successfully!');
+        }
+
+        function retakePhoto() {
+            document.getElementById('capturedImage').style.display = 'none';
+            document.getElementById('video').style.display = 'block';
+            document.getElementById('captureBtn').style.display = 'block';
+            document.getElementById('retakeBtn').style.display = 'none';
+            capturedPhotoData = null;
+            startCamera();
+        }
+
+        // Time Functions
+        function markInTime() {
+            if (!gpsLocation) {
+                showError('GPS Location Required!');
+                return;
+            }
+            const now = new Date();
+            inTime = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('inTimeDisplay').textContent = inTime;
+            document.getElementById('inTimeStatus').textContent = '✅ Marked';
+            showNotification('📥 In Time Marked!');
+        }
+
+        function markOutTime() {
+            if (!gpsLocation) {
+                showError('GPS Location Required!');
+                return;
+            }
+            if (!inTime) {
+                showError('Please mark In Time first!');
+                return;
+            }
+            const now = new Date();
+            outTime = now.toLocaleTimeString('en-US', { hour12: false });
+            document.getElementById('outTimeDisplay').textContent = outTime;
+            document.getElementById('outTimeStatus').textContent = '✅ Marked';
+            showNotification('📤 Out Time Marked!');
+        }
+
+        function clearForm() {
+            document.getElementById('attendanceForm').reset();
+            document.getElementById('attendanceDate').valueAsDate = new Date();
+            inTime = null;
+            outTime = null;
+            capturedPhotoData = null;
+
+            document.getElementById('inTimeDisplay').textContent = '--:--:--';
+            document.getElementById('inTimeStatus').textContent = 'Not Marked';
+            document.getElementById('outTimeDisplay').textContent = '--:--:--';
+            document.getElementById('outTimeStatus').textContent = 'Not Marked';
+
+            document.getElementById('capturedImage').style.display = 'none';
+            document.getElementById('video').style.display = 'none';
+            document.getElementById('captureBtn').style.display = 'none';
+            document.getElementById('retakeBtn').style.display = 'none';
+
+            showNotification('🗑️ Form cleared!');
+        }
+
+        // Submission
+        function submitAttendance(event) {
+            event.preventDefault();
+
+            if (!gpsLocation) {
+                showError('GPS Location is required!');
+                return false;
+            }
+            if (!inTime) {
+                showError('Please mark In Time!');
+                return false;
+            }
+            if (!capturedPhotoData) {
+                showError('Please capture a photo!');
+                return false;
+            }
+
+            const data = {
+                timestamp: new Date().toISOString(),
+                employeeName: document.getElementById('employeeName').value,
+                employeeId: document.getElementById('employeeId').value,
+                location: document.getElementById('location').value,
+                date: document.getElementById('attendanceDate').value,
+                inTime: inTime,
+                outTime: outTime || 'Not Marked',
+                latitude: gpsLocation.latitude,
+                longitude: gpsLocation.longitude,
+                accuracy: gpsLocation.accuracy
+            };
+
+            saveAttendanceRecord(data);
+            showSuccessModal(data);
+            clearForm();
+            return false;
+        }
+
+        function saveAttendanceRecord(data) {
+            let records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+            records.push(data);
+            localStorage.setItem('attendanceRecords', JSON.stringify(records));
+            
+            // Send to Google Sheet if URL configured
+            sendToGoogleSheet(data);
+        }
+
+        function sendToGoogleSheet(data) {
+            // Replace with your Google Apps Script deployment URL
+            const SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/usercalledfunction';
+
+            // Only send if deployment ID is configured
+            if (SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID')) {
+                console.log('Note: Configure Google Apps Script URL to sync with Google Sheet');
+                return;
+            }
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    console.log('✅ Synced to Google Sheet');
+                }
+            })
+            .catch(error => console.error('Sync error:', error));
+        }
+
+        // Modal Functions
+        function showSuccessModal(data) {
+            const details = document.getElementById('submittedDetails');
+            details.innerHTML = `
+                <p><strong>Name:</strong> ${data.employeeName}</p>
+                <p><strong>ID:</strong> ${data.employeeId}</p>
+                <p><strong>Location:</strong> ${data.location}</p>
+                <p><strong>Date:</strong> ${data.date}</p>
+                <p><strong>In Time:</strong> ${data.inTime}</p>
+                <p><strong>Out Time:</strong> ${data.outTime}</p>
+                <p><strong>GPS:</strong> ${data.latitude.toFixed(4)}, ${data.longitude.toFixed(4)}</p>
+            `;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function showStatus() {
+            const records = JSON.parse(localStorage.getItem('attendanceRecords')) || [];
+            const details = document.getElementById('statusDetails');
+            
+            if (records.length === 0) {
+                details.innerHTML = '<p>No attendance records yet.</p>';
+            } else {
+                let html = `<p><strong>Total Records: ${records.length}</strong></p>`;
+                records.slice(-3).forEach((record, i) => {
+                    html += `<p><strong>Record ${i + 1}:</strong> ${record.employeeName} - ${record.date} - ${record.inTime}</p>`;
+                });
+                details.innerHTML = html;
+            }
+            
+            document.getElementById('statusModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorModal').style.display = 'flex';
+        }
+
+        function showNotification(message) {
+            const div = document.createElement('div');
+            div.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+                z-index: 2000;
+            `;
+            div.textContent = message;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        // Init on load
+        window.addEventListener('load', function() {
+            initializeGPS();
+            document.getElementById('attendanceDate').valueAsDate = new Date();
+        });
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            ['successModal', 'errorModal', 'statusModal'].forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) {
+                    closeModal(id);
+                }
+            });
+        };
+
+        // Stop GPS on unload
+        window.addEventListener('beforeunload', function() {
+            if (gpsWatchId) {
+                navigator.geolocation.clearWatch(gpsWatchId);
+            }
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
